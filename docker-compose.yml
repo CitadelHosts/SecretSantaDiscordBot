@@ -1,0 +1,14 @@
+# Self-hosting with Docker Compose on your own machine or VPS.
+# For CitadelHosts, use citadelhosts-compose.yml instead (see README).
+services:
+  bot:
+    build: .
+    env_file: .env
+    environment:
+      DATA_DIR: /data
+    volumes:
+      - santadata:/data
+    restart: unless-stopped
+
+volumes:
+  santadata:

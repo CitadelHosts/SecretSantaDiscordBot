@@ -1,0 +1,15 @@
+# Paste into CitadelHosts: Apps → Create Application → Import from docker-compose.yml.
+# Push the secret-santa image to your registry first (see README).
+#
+# At deploy time you'll be asked for one value: your Discord bot token.
+name: secret-santa
+services:
+  bot:
+    image: secret-santa:latest
+    volumes:
+      - santadata:/data
+    environment:
+      DATA_DIR: /data
+      DISCORD_TOKEN: "{USER}"
+volumes:
+  santadata:

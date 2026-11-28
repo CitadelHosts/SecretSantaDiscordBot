@@ -1,0 +1,40 @@
+# Builds the bot image and pushes it to your CitadelHosts Smart Image Registry
+# on every push to main. Needs two repository secrets (Settings → Secrets and variables → Actions):
+#   REGISTRY_USERNAME  your CitadelHosts username
+#   REGISTRY_PASSWORD  an API key (cht_...) with read + write scope
+name: Build and push to CitadelHosts
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+
+  build-and-push:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with:
+          registry: registry.citadelhosts.com
+          username: ${{ secrets.REGISTRY_USERNAME }}
+          password: ${{ secrets.REGISTRY_PASSWORD }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            registry.citadelhosts.com/secret-santa:latest
+            registry.citadelhosts.com/secret-santa:git-${{ github.sha }}
